@@ -1,7 +1,8 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import RichTextToolbar from "@/app/admin/rich-text-toolbar";
 
 type Visibility = "public" | "private" | "book_only";
 type ListPoem = { id: string; title: string; visibility: Visibility };
@@ -10,6 +11,8 @@ type NewPoem = { key: number; title: string; body: string; bookOnly: boolean };
 
 export default function BookEditor({ book, poems }: { book?: EditorBook; poems: ListPoem[] }) {
   const router = useRouter();
+  const descriptionRef = useRef<HTMLTextAreaElement>(null);
+  const draftBodyRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState(book?.title ?? "");
   const [slug, setSlug] = useState(book?.slug ?? "");
   const [date, setDate] = useState(book?.date ?? (!book ? new Date().toISOString().slice(0, 10) : ""));
@@ -58,7 +61,7 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
     <label className="mt-8 block text-xs" htmlFor="book-slug">slug</label><input id="book-slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="first-book" className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2" required />
     <label className="mt-8 block text-xs" htmlFor="book-date">발표일</label><input id="book-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 border-b border-neutral-300 bg-transparent py-2" />
     <p className="mt-2 text-xs text-neutral-500">홈에는 발표일이 가장 최근인 시 또는 시집이 자동으로 표시됩니다.</p>
-    <label className="mt-8 block text-xs" htmlFor="book-description">설명 (선택)</label><textarea id="book-description" value={description} onChange={(e) => setDescription(e.target.value)} className="mt-2 min-h-28 w-full resize-y border border-neutral-300 bg-transparent p-3" maxLength={4000} />
+    <label className="mt-8 block text-xs" htmlFor="book-description">설명 (선택)</label><RichTextToolbar textareaRef={descriptionRef} value={description} onChange={setDescription} colorInputId="book-description-color" /><textarea ref={descriptionRef} id="book-description" value={description} onChange={(e) => setDescription(e.target.value)} className="mt-2 min-h-28 w-full resize-y border border-neutral-300 bg-transparent p-3" maxLength={4000} />
     <label className="mt-8 block text-xs" htmlFor="book-cover">표지 이미지 경로 (선택)</label><input id="book-cover" value={cover} onChange={(e) => setCover(e.target.value)} placeholder="/covers/book.jpg" className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2" />
     <fieldset className="mt-12"><legend className="text-xs">기존 작품 추가 및 순서</legend>
       {poemIds.length ? <ol className="mt-4">{poemIds.map((id, index) => <li key={id} className="border-b border-neutral-100 py-3"><div className="flex items-center justify-between gap-5"><span><span className="mr-4 text-xs text-neutral-400">{index + 1}</span>{byId.get(id)?.title}</span><span className="flex gap-4 text-xs"><button type="button" onClick={() => move(index, -1)} disabled={index === 0}>위</button><button type="button" onClick={() => move(index, 1)} disabled={index === poemIds.length - 1}>아래</button><button type="button" onClick={() => remove(id)} className="text-neutral-500">제외</button></span></div><label className="ml-8 mt-2 flex items-center gap-2 text-xs text-neutral-500"><input type="checkbox" checked={bookOnlyPoemIds.includes(id)} onChange={(e) => toggleBookOnly(id, e.target.checked)} />Books에서만 공개</label></li>)}</ol> : <p className="mt-4 text-sm text-neutral-500">선택된 기존 작품이 없습니다.</p>}
@@ -66,7 +69,7 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
     </fieldset>
     <fieldset className="mt-12 border-t border-neutral-200 pt-10"><legend className="text-xs">새 글 작성</legend><p className="mt-2 text-xs text-neutral-500">작가의 말·해설처럼 시집 안에서만 읽을 글은 ‘Books에서만 공개’를 선택하세요.</p>
       <label className="mt-6 block text-xs" htmlFor="new-poem-title">제목</label><input id="new-poem-title" value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2" maxLength={180} />
-      <label className="mt-6 block text-xs" htmlFor="new-poem-body">본문</label><textarea id="new-poem-body" value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="book-type mt-2 min-h-52 w-full resize-y border border-neutral-300 bg-transparent p-3 leading-[2]" maxLength={20000} />
+      <label className="mt-6 block text-xs" htmlFor="new-poem-body">본문</label><RichTextToolbar textareaRef={draftBodyRef} value={draftBody} onChange={setDraftBody} colorInputId="new-book-poem-color" /><textarea ref={draftBodyRef} id="new-poem-body" value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="book-type mt-2 min-h-52 w-full resize-y border border-neutral-300 bg-transparent p-3 leading-[2]" maxLength={20000} />
       <label className="mt-4 flex items-center gap-2 text-xs"><input type="checkbox" checked={draftBookOnly} onChange={(e) => setDraftBookOnly(e.target.checked)} />Books에서만 공개</label>
       <button type="button" onClick={addNewPoem} className="mt-4 text-xs underline underline-offset-4">책 마지막에 추가</button>
       {newPoems.length > 0 && <ol className="mt-6">{newPoems.map((poem, index) => <li key={poem.key} className="flex justify-between border-b border-neutral-100 py-3"><span><span className="mr-4 text-xs text-neutral-400">{poemIds.length + index + 1}</span>{poem.title}{poem.bookOnly && <span className="ml-3 text-xs text-neutral-400">Books 전용</span>}</span><button type="button" onClick={() => setNewPoems((items) => items.filter((item) => item.key !== poem.key))} className="text-xs text-neutral-500">제외</button></li>)}</ol>}

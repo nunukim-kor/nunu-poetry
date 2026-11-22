@@ -1,10 +1,12 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import RichTextToolbar from "@/app/admin/rich-text-toolbar";
 
 export default function AboutEditor({ initialBody }: { initialBody: string }) {
   const router = useRouter();
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [body, setBody] = useState(initialBody);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -36,7 +38,9 @@ export default function AboutEditor({ initialBody }: { initialBody: string }) {
   return (
     <form onSubmit={save} className="max-w-[680px]">
       <label className="block text-xs" htmlFor="about-body">About 본문</label>
+      <RichTextToolbar textareaRef={bodyRef} value={body} onChange={setBody} colorInputId="about-text-color" />
       <textarea
+        ref={bodyRef}
         id="about-body"
         value={body}
         onChange={(event) => setBody(event.target.value)}

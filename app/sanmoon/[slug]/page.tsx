@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SanmoonViewTracker } from "@/app/analytics-tracker";
+import { SanmoonBody } from "@/app/sanmoon/sanmoon-body";
 import { publishedSanmoonEntry } from "@/lib/sanmoon";
 
 export const dynamic = "force-dynamic";
@@ -24,9 +25,7 @@ export default async function SanmoonDetailPage({ params }: { params: Promise<{ 
     <article className="max-w-[680px]">
       <h1 className="book-type text-[23px] font-normal leading-relaxed">{essay.title}</h1>
       {essay.description && <p className="mt-5 text-sm leading-relaxed text-neutral-500">{essay.description}</p>}
-      <div className="sanmoon-body mt-16">
-        {essay.body.map((paragraph, index) => <p className="sanmoon-paragraph" key={index}>{paragraph}</p>)}
-      </div>
+      <SanmoonBody paragraphs={essay.body} />
     </article>
   </main>;
 }

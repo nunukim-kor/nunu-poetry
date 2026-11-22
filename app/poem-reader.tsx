@@ -1,9 +1,10 @@
 "use client";
 
-import { type ReactNode, type TouchEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type TouchEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import PoemLines from "@/app/poem-lines";
 import { clearPoemBookmark, readPoemBookmark, savePoemBookmark, type PoemBookmark } from "@/app/poem-bookmark";
+import { prepareRichText, referencedFootnotes, RichTextFootnotes } from "@/app/rich-text";
 
 type PageRange = { start: number; end: number };
 
@@ -50,13 +51,15 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
 }
 
 export default function PoemReader({ title, lines, finalNavigation }: { title: string; lines: string[]; finalNavigation: ReactNode }) {
+  const prepared = useMemo(() => prepareRichText(lines), [lines]);
+  const contentLines = prepared.content;
   const pathname = usePathname();
   const router = useRouter();
   const sheetRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const touchStart = useRef<number | null>(null);
   const restoredPath = useRef<string | null>(null);
-  const [pages, setPages] = useState<PageRange[]>([{ start: 0, end: lines.length }]);
+  const [pages, setPages] = useState<PageRange[]>([{ start: 0, end: contentLines.length }]);
   const [pageIndex, setPageIndex] = useState(0);
   const [bookmark, setBookmark] = useState<PoemBookmark | null>(null);
   const [hasMeasured, setHasMeasured] = useState(false);
@@ -69,7 +72,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
     const repaginate = () => {
       const lineElements = Array.from(measure.querySelectorAll<HTMLElement>(".poem-line"));
       const heights = lineElements.map((element) => element.getBoundingClientRect().height);
-      const nextPages = calculatePages(lines, heights, sheet.clientHeight);
+      const nextPages = calculatePages(contentLines, heights, sheet.clientHeight);
       setPages(nextPages);
       setPageIndex((current) => Math.min(current, Math.max(nextPages.length - 1, 0)));
       setHasMeasured(true);
@@ -80,7 +83,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
     observer.observe(sheet);
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [lines]);
+  }, [contentLines]);
 
   useEffect(() => {
     setPageIndex(0);
@@ -95,6 +98,8 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
   }, [bookmark, hasMeasured, pages.length, pathname]);
 
   const currentPage = pages[pageIndex] ?? pages[0];
+  const currentLines = contentLines.slice(currentPage.start, currentPage.end);
+  const currentFootnotes = referencedFootnotes(currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));
   const goNext = () => setPageIndex((current) => Math.min(pages.length - 1, current + 1));
@@ -148,10 +153,11 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
     <h1 className="poem-title book-type mb-10 text-[22px] font-normal leading-relaxed">{title}</h1>
     <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={`${title}, ${pageIndex + 1}페이지`}> 
       <div key={pageIndex} className="poem-reader-page poem-body">
-        <PoemLines lines={lines.slice(currentPage.start, currentPage.end)} />
+        <PoemLines lines={currentLines} prepared={prepared} />
       </div>
     </div>
-    <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={lines} /></div>
+    <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>
+    <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />
     <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>
     <nav className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 이동">
       {pageIndex > 0 && <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button>}

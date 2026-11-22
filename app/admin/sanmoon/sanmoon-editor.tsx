@@ -1,13 +1,15 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import RichTextToolbar from "@/app/admin/rich-text-toolbar";
 
 type EditorSanmoon = { id?: string; title: string; slug: string; date: string; body: string[]; description: string; published: boolean };
 const today = new Date().toISOString().slice(0, 10);
 
 export default function SanmoonEditor({ essay }: { essay?: EditorSanmoon }) {
   const router = useRouter();
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [title, setTitle] = useState(essay?.title ?? "");
   const [slug, setSlug] = useState(essay?.slug ?? "");
   const [date, setDate] = useState(essay?.date ?? today);
@@ -16,7 +18,6 @@ export default function SanmoonEditor({ essay }: { essay?: EditorSanmoon }) {
   const [published, setPublished] = useState(essay?.published ?? false);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
   async function save(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
@@ -51,7 +52,8 @@ export default function SanmoonEditor({ essay }: { essay?: EditorSanmoon }) {
     <label className="mt-10 block text-xs" htmlFor="description">짧은 부가 설명 <span className="text-neutral-400">(선택)</span></label>
     <input id="description" value={description} onChange={(event) => setDescription(event.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 outline-none focus:border-black" maxLength={500} />
     <label className="mt-12 block text-xs" htmlFor="body">본문 <span className="text-neutral-400">(문단 사이는 빈 줄)</span></label>
-    <textarea id="body" value={body} onChange={(event) => setBody(event.target.value)} className="book-type mt-3 min-h-[520px] w-full resize-y border-0 bg-transparent px-0 py-2 text-[17px] leading-[2] outline-none" required maxLength={100000} />
+    <RichTextToolbar textareaRef={bodyRef} value={body} onChange={setBody} colorInputId="sanmoon-text-color" />
+    <textarea ref={bodyRef} id="body" value={body} onChange={(event) => setBody(event.target.value)} className="book-type mt-3 min-h-[520px] w-full resize-y border-0 bg-transparent px-0 py-2 text-[17px] leading-[2] outline-none" required maxLength={100000} />
     <label className="mt-8 flex items-center gap-3 text-xs"><input type="checkbox" checked={published} onChange={(event) => setPublished(event.target.checked)} />공개</label>
     <div className="mt-10 flex items-center gap-7"><button disabled={saving} className="underline underline-offset-4 disabled:text-neutral-400">{saving ? "저장 중" : "저장"}</button>{essay?.id && <button type="button" onClick={remove} className="text-xs text-neutral-500 underline underline-offset-4">삭제</button>}</div>
     {error && <p className="mt-5 text-xs text-red-700">{error}</p>}

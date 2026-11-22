@@ -26,6 +26,12 @@ button, input, textarea { font: inherit; }
 @keyframes poem-page-enter { from { opacity: 0; transform: translateX(7px); } to { opacity: 1; transform: translateX(0); } }
 .sanmoon-body { font-size: 17px; line-height: 2.1; letter-spacing: -0.01em; }
 .sanmoon-paragraph { margin: 0 0 1.45em; text-indent: 1.5em; }
+.rich-text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.rich-footnote-ref { margin-left: 0.12em; font-size: 0.68em; line-height: 0; text-indent: 0; vertical-align: super; }
+.rich-footnotes { font-size: 0.78em; line-height: 1.85; }
+.rich-footnotes ol { padding-left: 1.5em; }
+.rich-footnotes li { margin-top: 0.8em; padding-left: 0.3em; }
+.poem-page-footnotes { margin-top: 0.75rem; max-width: 680px; color: #525252; }
 .skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 50; padding: .55rem .8rem; background: #181818; color: #fff; transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
 [id="main-content"]:focus { outline: none; }
