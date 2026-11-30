@@ -19,6 +19,7 @@ button, input, textarea { font: inherit; }
 .home-poem-cover { width: min(70vw, 300px); aspect-ratio: 176 / 250; background: #f1eee4; }
 .home-book-cover { width: min(62vw, 320px); aspect-ratio: 2 / 3; }
 .home-cover-title { max-width: 80%; text-align: center; font-size: 21px; line-height: 1.7; }
+.book-description-collapsed { max-height: 7em; overflow: hidden; }
 .poem-reader { position: relative; }
 .poem-reader-sheet { height: min(62vh, 680px); min-height: 420px; overflow: hidden; }
 .poem-reader-page { animation: poem-page-enter 180ms ease-out; }
