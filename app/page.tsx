@@ -4,19 +4,30 @@ import HomeScrollReset from "@/app/home-scroll-reset";
 import { latestPublishedBook } from "@/lib/books";
 import { latestPoem } from "@/lib/poems";
 export const dynamic = "force-dynamic";
+const videoReplacesPoemsThrough = "2026-11-08";
 
 export default async function Home() {
   const [poem, book] = await Promise.all([latestPoem(), latestPublishedBook()]);
+  const showTemporaryVideo = !poem || poem.date <= videoReplacesPoemsThrough;
   const showBook = Boolean(book?.date && (!poem || book.date >= poem.date));
-  const item = showBook && book
+  const item = !showTemporaryVideo && showBook && book
     ? { type: "시집", title: book.title, date: book.date ?? "", cover: book.cover, href: `/books/${book.slug}`, book: true }
-    : poem
+    : !showTemporaryVideo && poem
       ? { type: "시", title: poem.title, date: poem.date, cover: poem.coverImage, href: `/poems/${poem.id}`, book: false }
       : undefined;
 
   return <main id="main-content" tabIndex={-1} className="page pb-32 pt-20">
     <HomeScrollReset />
-    {item ? <article className="home-cover-feature">
+    {showTemporaryVideo ? <section className="mx-auto w-full max-w-[820px]" aria-label="영상">
+      <iframe
+        className="aspect-video w-full border-0"
+        src="https://www.youtube-nocookie.com/embed/cBNZt4t2r6I"
+        title="김누누 영상"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
+    </section> : item ? <article className="home-cover-feature">
       <Link href={item.href} className="block w-fit no-underline hover:no-underline" aria-label={`${item.type} ${item.title} 읽기`}>
         <div className={item.book ? "home-cover home-book-cover" : "home-cover home-poem-cover"}>
           {item.cover
@@ -27,16 +38,5 @@ export default async function Home() {
         <h1 className="book-type mt-2 text-[21px] font-normal leading-relaxed">{item.title}</h1>
       </Link>
     </article> : <p className="book-type text-lg">아직 공개된 작품이 없습니다.</p>}
-    <section className="mx-auto mt-28 w-full max-w-[820px]" aria-label="영상">
-      <iframe
-        className="aspect-video w-full border-0"
-        src="https://www.youtube-nocookie.com/embed/cBNZt4t2r6I"
-        title="김누누 영상"
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-      />
-    </section>
   </main>;
 }
