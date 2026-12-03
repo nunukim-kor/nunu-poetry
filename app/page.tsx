@@ -27,5 +27,16 @@ export default async function Home() {
         <h1 className="book-type mt-2 text-[21px] font-normal leading-relaxed">{item.title}</h1>
       </Link>
     </article> : <p className="book-type text-lg">아직 공개된 작품이 없습니다.</p>}
+    <section className="mx-auto mt-28 w-full max-w-[820px]" aria-label="영상">
+      <iframe
+        className="aspect-video w-full border-0"
+        src="https://www.youtube-nocookie.com/embed/cBNZt4t2r6I"
+        title="김누누 영상"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        allowFullScreen
+      />
+    </section>
   </main>;
 }
