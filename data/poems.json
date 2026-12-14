@@ -2058,7 +2058,7 @@
   },
   {
     "id": "3876d2ba-61b2-4346-ade1-0e507b3a83b2",
-    "title": "No way no way I ain’t got no ETA ETA ETA I’ll",
+    "title": "No way no way I ain’t got no ETA ETA ETA I’ll[^1]",
     "body": [
       "자꾸자꾸 걷는다",
       "자꾸자꾸 걸어서",
@@ -2086,7 +2086,7 @@
       "",
       "나의 믿음",
       "",
-      "[^1]: 에스파 '[LEMONADE](https://youtu.be/83C3TZ4Zm_o?si=fPhvbUuV_DzokQs4)' 중"
+      "[^1]: 에스파 - '[LEMONADE](https://youtu.be/83C3TZ4Zm_o?si=g2kuf7_073qi_hhP)' 중"
     ],
     "visibility": "public",
     "date": "2026-12-14",
@@ -3113,7 +3113,7 @@
   },
   {
     "id": "3f94f12c-8c77-4d10-ac1f-14c536615724",
-    "title": "저는 잘 지내고 있답니다(feat: 유승연)",
+    "title": "저는 잘 지내고 있답니다(feat: 유승연)[^1]",
     "body": [
       "청주에 위치한 어느 베이커리 카페 2층 창문에는 바깥으로 이어지는 긴 호스가 있다",
       "이 긴 호스는 사실 코끼리의 코다",
@@ -3139,10 +3139,10 @@
       "[^1]: 시인 겸 사진가 이훤의 사진 연작 나의 안부를 전해주세요(2016~) 에서 영감을 얻음"
     ],
     "visibility": "public",
-    "date": "2026-12-14",
+    "date": "2026-12-18",
     "publishAt": "2026-12-18T09:00:00.000Z",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
-    "independentlyPublished": false
+    "independentlyPublished": true
   },
   {
     "id": "3d1f67ac-7e96-4a44-b929-ede490b6c1df",
@@ -3285,7 +3285,7 @@
     "body": [
       "[center]당신은 집으로 간다[/center]"
     ],
-    "visibility": "public",
+    "visibility": "book_only",
     "date": "2026-12-14",
     "publishAt": "2026-12-18T09:00:00.000Z",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
@@ -3308,5 +3308,16 @@
     "date": "2026-12-14",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
     "independentlyPublished": true
+  },
+  {
+    "id": "3128f242-cbd6-40cd-99c4-7d2e71f3ec19",
+    "title": "해설",
+    "body": [
+      "해설은 2026년 12월 28일에 공개 됩니다."
+    ],
+    "visibility": "book_only",
+    "date": "2026-12-14",
+    "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
+    "independentlyPublished": false
   }
 ]
