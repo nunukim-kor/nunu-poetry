@@ -14,6 +14,7 @@ button, input, textarea { font: inherit; }
 .book-type { font-family: inherit; }
 .poem-body { white-space: pre-wrap; font-size: 19px; line-height: 2.15; letter-spacing: -0.01em; }
 .poem-line { display: block; text-indent: 1.5em; }
+.poem-centered-box { min-height: max(420px, min(62vh, 680px)); display: flex; align-items: center; justify-content: center; text-align: center; text-indent: 0; }
 .home-cover-feature { width: fit-content; margin-inline: auto; }
 .home-cover { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: rgba(241, 238, 228, .72); }
 .home-poem-cover { width: min(70vw, 300px); aspect-ratio: 176 / 250; background: #f1eee4; }
@@ -28,6 +29,12 @@ button, input, textarea { font: inherit; }
 .sanmoon-body { font-size: 17px; line-height: 2.1; letter-spacing: -0.01em; }
 .sanmoon-paragraph { margin: 0 0 1.45em; text-indent: 1.5em; }
 .rich-text-link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.rich-falling-text { position: relative; display: inline-block; width: 8em; height: 9.5em; margin-left: 1em; vertical-align: top; text-indent: 0; }
+.rich-falling-text > span { position: absolute; left: 0; top: 0; }
+.rich-falling-text > span:nth-child(1) { transform: translate(0, .55em) rotate(14deg); }
+.rich-falling-text > span:nth-child(2) { transform: translate(1.45em, 3.05em) rotate(9deg); }
+.rich-falling-text > span:nth-child(3) { transform: translate(3.7em, 5.65em) rotate(-28deg); }
+.rich-falling-text > span:nth-child(4) { transform: translate(5.8em, 8.15em) rotate(-38deg); }
 .rich-footnote-ref { margin-left: 0.12em; font-size: 0.68em; line-height: 0; text-indent: 0; vertical-align: super; }
 .rich-footnotes { font-size: 0.78em; line-height: 1.85; }
 .rich-footnotes ol { padding-left: 1.5em; }
@@ -36,5 +43,5 @@ button, input, textarea { font: inherit; }
 .skip-link { position: fixed; top: 1rem; left: 1rem; z-index: 50; padding: .55rem .8rem; background: #181818; color: #fff; transform: translateY(-200%); }
 .skip-link:focus { transform: translateY(0); }
 [id="main-content"]:focus { outline: none; }
-@media (max-width: 640px) { .page { width: min(100% - 48px, 1120px); } .poem-title { font-size: 19px; } .poem-body { font-size: 15px; line-height: 2; } .poem-reader-sheet { height: min(60svh, 560px); min-height: 370px; } .sanmoon-body { font-size: 15.5px; line-height: 2.05; } }
+@media (max-width: 640px) { .page { width: min(100% - 48px, 1120px); } .poem-title { font-size: 19px; } .poem-body { font-size: 15px; line-height: 2; } .poem-reader-sheet { height: min(60svh, 560px); min-height: 370px; } .poem-centered-box { min-height: max(370px, min(60svh, 560px)); } .sanmoon-body { font-size: 15.5px; line-height: 2.05; } }
 @media (prefers-reduced-motion: reduce) { .poem-reader-page { animation: none; } }

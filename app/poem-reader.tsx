@@ -4,7 +4,7 @@ import { type ReactNode, type TouchEvent, useEffect, useLayoutEffect, useMemo, u
 import { usePathname, useRouter } from "next/navigation";
 import PoemLines from "@/app/poem-lines";
 import { clearPoemBookmark, readPoemBookmark, savePoemBookmark, type PoemBookmark } from "@/app/poem-bookmark";
-import { prepareRichText, referencedFootnotes, RichTextFootnotes } from "@/app/rich-text";
+import { plainRichText, prepareRichText, referencedFootnotes, RichTextFootnotes, RichTextInline } from "@/app/rich-text";
 
 type PageRange = { start: number; end: number };
 
@@ -51,7 +51,8 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
 }
 
 export default function PoemReader({ title, lines, finalNavigation }: { title: string; lines: string[]; finalNavigation: ReactNode }) {
-  const prepared = useMemo(() => prepareRichText(lines), [lines]);
+  const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
+  const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
   const pathname = usePathname();
   const router = useRouter();
@@ -99,7 +100,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
 
   const currentPage = pages[pageIndex] ?? pages[0];
   const currentLines = contentLines.slice(currentPage.start, currentPage.end);
-  const currentFootnotes = referencedFootnotes(currentLines, prepared);
+  const currentFootnotes = referencedFootnotes(pageIndex === 0 ? [title, ...currentLines] : currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));
   const goNext = () => setPageIndex((current) => Math.min(pages.length - 1, current + 1));
@@ -130,7 +131,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
       setBookmark(null);
       return;
     }
-    const next = { path: pathname, title, pageIndex };
+    const next = { path: pathname, title: plainTitle, pageIndex };
     savePoemBookmark(next);
     setBookmark(next);
   }
@@ -150,8 +151,8 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
   }
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
-    <h1 className="poem-title book-type mb-10 text-[22px] font-normal leading-relaxed">{title}</h1>
-    <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={`${title}, ${pageIndex + 1}페이지`}> 
+    <h1 className="poem-title book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>
+    <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={`${plainTitle}, ${pageIndex + 1}페이지`}>
       <div key={pageIndex} className="poem-reader-page poem-body">
         <PoemLines lines={currentLines} prepared={prepared} />
       </div>

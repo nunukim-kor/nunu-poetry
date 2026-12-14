@@ -3,6 +3,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import RichTextToolbar from "@/app/admin/rich-text-toolbar";
+import TitleFootnoteButton from "@/app/admin/title-footnote-button";
 
 type Visibility = "public" | "private" | "book_only";
 type EditorPoem = { id?: string; title: string; date: string; body: string[]; coverImage?: string; visibility: Visibility };
@@ -39,9 +40,10 @@ export default function PoemEditor({ poem }: { poem?: EditorPoem }) {
 
   return <form onSubmit={save} className="max-w-[680px]">
     <label className="block text-xs" htmlFor="title">제목</label><input id="title" value={title} onChange={(event) => setTitle(event.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 text-lg outline-none focus:border-black" required maxLength={180} />
+    <TitleFootnoteButton title={title} body={body} onTitleChange={setTitle} onBodyChange={setBody} />
     <label className="mt-8 block text-xs" htmlFor="date">발표일</label><input id="date" type="date" value={date} onChange={(event) => setDate(event.target.value)} className="mt-2 border-b border-neutral-300 bg-transparent py-2 outline-none focus:border-black" required />
     <label className="mt-8 block text-xs" htmlFor="coverImage">커버 이미지 경로(선택)</label><input id="coverImage" value={coverImage} onChange={(event) => setCoverImage(event.target.value)} placeholder="/poem-covers/파일명.jpg" className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 outline-none focus:border-black" maxLength={500} />
-    <label className="mt-12 block text-xs" htmlFor="body">본문</label><RichTextToolbar textareaRef={bodyRef} value={body} onChange={setBody} colorInputId="poem-text-color" />
+    <label className="mt-12 block text-xs" htmlFor="body">본문</label><RichTextToolbar textareaRef={bodyRef} value={body} onChange={setBody} colorInputId="poem-text-color" allowCenteredBox />
     <textarea ref={bodyRef} id="body" value={body} onChange={(event) => setBody(event.target.value)} className="book-type mt-3 min-h-[390px] w-full resize-y border-0 bg-transparent px-0 py-2 text-[18px] leading-[2] outline-none" required maxLength={20000} />
     <label className="mt-8 block text-xs" htmlFor="visibility">공개 상태</label><select id="visibility" value={visibility} onChange={(event) => setVisibility(event.target.value as Visibility)} className="mt-2 border-b border-neutral-300 bg-transparent py-2"><option value="public">공개</option><option value="private">비공개</option><option value="book_only">Books에서만 공개</option></select>
     <div className="mt-10 flex items-center gap-7"><button disabled={saving} className="underline underline-offset-4 disabled:text-neutral-400">{saving ? "저장 중" : "저장"}</button>{poem?.id && <button type="button" onClick={remove} className="text-xs text-neutral-500 underline underline-offset-4">삭제</button>}</div>{error && <p className="mt-5 text-xs text-red-700">{error}</p>}

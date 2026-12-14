@@ -3,6 +3,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import RichTextToolbar from "@/app/admin/rich-text-toolbar";
+import TitleFootnoteButton from "@/app/admin/title-footnote-button";
 
 type Visibility = "public" | "private" | "book_only";
 type ListPoem = { id: string; title: string; visibility: Visibility };
@@ -66,6 +67,7 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
 
   return <form onSubmit={save} className="max-w-[680px]">
     <label className="block text-xs" htmlFor="book-title">제목</label><input id="book-title" value={title} onChange={(e) => setTitle(e.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 text-lg" required maxLength={180} />
+    <TitleFootnoteButton title={title} body={description} onTitleChange={setTitle} onBodyChange={setDescription} />
     <label className="mt-8 block text-xs" htmlFor="book-slug">slug</label><input id="book-slug" value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase())} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="first-book" className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2" required />
     <label className="mt-8 block text-xs" htmlFor="book-date">발표일</label><input id="book-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} className="mt-2 border-b border-neutral-300 bg-transparent py-2" />
     <p className="mt-2 text-xs text-neutral-500">홈에는 발표일이 가장 최근인 시 또는 시집이 자동으로 표시됩니다.</p>
@@ -77,7 +79,8 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
     </fieldset>
     <fieldset className="mt-12 border-t border-neutral-200 pt-10"><legend className="text-xs">새 글 작성</legend><p className="mt-2 text-xs text-neutral-500">작가의 말·해설처럼 시집 안에서만 읽을 글은 ‘Books에서만 공개’를 선택하세요.</p>
       <label className="mt-6 block text-xs" htmlFor="new-poem-title">제목</label><input id="new-poem-title" value={draftTitle} onChange={(e) => setDraftTitle(e.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2" maxLength={180} />
-      <label className="mt-6 block text-xs" htmlFor="new-poem-body">본문</label><RichTextToolbar textareaRef={draftBodyRef} value={draftBody} onChange={setDraftBody} colorInputId="new-book-poem-color" /><textarea ref={draftBodyRef} id="new-poem-body" value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="book-type mt-2 min-h-52 w-full resize-y border border-neutral-300 bg-transparent p-3 leading-[2]" maxLength={20000} />
+      <TitleFootnoteButton title={draftTitle} body={draftBody} onTitleChange={setDraftTitle} onBodyChange={setDraftBody} />
+      <label className="mt-6 block text-xs" htmlFor="new-poem-body">본문</label><RichTextToolbar textareaRef={draftBodyRef} value={draftBody} onChange={setDraftBody} colorInputId="new-book-poem-color" allowCenteredBox /><textarea ref={draftBodyRef} id="new-poem-body" value={draftBody} onChange={(e) => setDraftBody(e.target.value)} className="book-type mt-2 min-h-52 w-full resize-y border border-neutral-300 bg-transparent p-3 leading-[2]" maxLength={20000} />
       <label className="mt-4 flex items-center gap-2 text-xs"><input type="checkbox" checked={draftBookOnly} onChange={(e) => setDraftBookOnly(e.target.checked)} />Books에서만 공개</label>
       <button type="button" onClick={addNewPoem} className="mt-4 text-xs underline underline-offset-4">책 마지막에 추가</button>
       {newPoems.length > 0 && <ol className="mt-6">{newPoems.map((poem, index) => <li key={poem.key} className="flex justify-between border-b border-neutral-100 py-3"><span><span className="mr-4 text-xs text-neutral-400">{poemIds.length + index + 1}</span>{poem.title}{poem.bookOnly && <span className="ml-3 text-xs text-neutral-400">Books 전용</span>}</span><button type="button" onClick={() => setNewPoems((items) => items.filter((item) => item.key !== poem.key))} className="text-xs text-neutral-500">제외</button></li>)}</ol>}

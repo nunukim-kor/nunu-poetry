@@ -3,6 +3,7 @@
 import { FormEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import RichTextToolbar from "@/app/admin/rich-text-toolbar";
+import TitleFootnoteButton from "@/app/admin/title-footnote-button";
 
 type EditorSanmoon = { id?: string; title: string; slug: string; date: string; body: string[]; description: string; published: boolean };
 const today = new Date().toISOString().slice(0, 10);
@@ -45,6 +46,7 @@ export default function SanmoonEditor({ essay }: { essay?: EditorSanmoon }) {
   return <form onSubmit={save} className="max-w-[680px]">
     <label className="block text-xs" htmlFor="title">제목</label>
     <input id="title" value={title} onChange={(event) => setTitle(event.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 text-lg outline-none focus:border-black" required maxLength={180} />
+    <TitleFootnoteButton title={title} body={body} onTitleChange={setTitle} onBodyChange={setBody} />
     <label className="mt-8 block text-xs" htmlFor="slug">슬러그</label>
     <input id="slug" value={slug} onChange={(event) => setSlug(event.target.value)} className="mt-2 w-full border-b border-neutral-300 bg-transparent py-2 outline-none focus:border-black" required maxLength={180} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="english-slug" />
     <label className="mt-8 block text-xs" htmlFor="date">작성일</label>

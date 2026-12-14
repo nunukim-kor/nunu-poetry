@@ -7,7 +7,7 @@ export type PreparedRichText = {
   order: string[];
 };
 
-const inlinePattern = /(\[([^\]]+)\]\(([^)\s]+)\)|\[color=(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]|\[\^([A-Za-z0-9_-]+)\])/g;
+const inlinePattern = /(\[([^\]]+)\]\(([^)\s]+)\)|\[color=(#[0-9a-fA-F]{6})\]([\s\S]*?)\[\/color\]|\[\^([A-Za-z0-9_-]+)\]|\[fall\]([\s\S]*?)\[\/fall\])/g;
 const footnoteDefinitionPattern = /^\[\^([A-Za-z0-9_-]+)\]:\s*([\s\S]*)$/;
 const footnoteReferencePattern = /\[\^([A-Za-z0-9_-]+)\]/g;
 
@@ -17,7 +17,7 @@ function safeHref(value: string) {
   return null;
 }
 
-export function prepareRichText(parts: string[]): PreparedRichText {
+export function prepareRichText(parts: string[], leadingReferences: string[] = []): PreparedRichText {
   const definitions = new Map<string, string>();
   const content: string[] = [];
   for (const part of parts) {
@@ -28,13 +28,23 @@ export function prepareRichText(parts: string[]): PreparedRichText {
   while (content.at(-1)?.trim() === "") content.pop();
 
   const order: string[] = [];
-  for (const part of content) {
+  for (const part of [...leadingReferences, ...content]) {
     for (const match of part.matchAll(footnoteReferencePattern)) {
       const label = match[1];
       if (definitions.has(label) && !order.includes(label)) order.push(label);
     }
   }
   return { content, definitions, order, numbers: new Map(order.map((label, index) => [label, index + 1])) };
+}
+
+export function plainRichText(text: string) {
+  return text
+    .replace(footnoteReferencePattern, "")
+    .replace(/^\[center\]([\s\S]*)\[\/center\]$/, "$1")
+    .replace(/\[br\]/g, " ")
+    .replace(/\[fall\]([\s\S]*?)\[\/fall\]/g, "$1")
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, "$1")
+    .replace(/\[color=#[0-9a-fA-F]{6}\]([\s\S]*?)\[\/color\]/g, "$1");
 }
 
 export function referencedFootnotes(parts: string[], prepared: PreparedRichText) {
@@ -65,6 +75,8 @@ export function RichTextInline({ text, prepared, scope = "content", allowFootnot
     } else if (allowFootnotes && match[6] && prepared.numbers.has(match[6])) {
       const label = match[6];
       nodes.push(<sup className="rich-footnote-ref" key={`footnote-${index}`}><a href={`#fn-${scope}-${label}`} aria-label={`각주 ${prepared.numbers.get(label)}`}>{prepared.numbers.get(label)}</a></sup>);
+    } else if (match[7]) {
+      nodes.push(<span className="rich-falling-text" aria-label={match[7]} key={`fall-${index}`}>{Array.from(match[7]).map((character, characterIndex) => <span aria-hidden="true" key={characterIndex}>{character}</span>)}</span>);
     } else nodes.push(match[0]);
     cursor = index + match[0].length;
   }
