@@ -6,8 +6,15 @@ import RichTextToolbar from "@/app/admin/rich-text-toolbar";
 
 type Visibility = "public" | "private" | "book_only";
 type ListPoem = { id: string; title: string; visibility: Visibility };
-type EditorBook = { id?: string; title: string; slug: string; date?: string; description?: string; cover?: string; published: boolean; poemIds: string[]; bookOnlyPoemIds?: string[] };
+type EditorBook = { id?: string; title: string; slug: string; date?: string; description?: string; cover?: string; published: boolean; publishAt?: string; poemIds: string[]; bookOnlyPoemIds?: string[] };
 type NewPoem = { key: number; title: string; body: string; bookOnly: boolean };
+
+function localDateTime(value?: string) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
 
 export default function BookEditor({ book, poems }: { book?: EditorBook; poems: ListPoem[] }) {
   const router = useRouter();
@@ -19,6 +26,7 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
   const [description, setDescription] = useState(book?.description ?? "");
   const [cover, setCover] = useState(book?.cover ?? "");
   const [published, setPublished] = useState(book?.published ?? false);
+  const [publishAt, setPublishAt] = useState(localDateTime(book?.publishAt));
   const [poemIds, setPoemIds] = useState(book?.poemIds.filter((id) => poems.some((poem) => poem.id === id)) ?? []);
   const [bookOnlyPoemIds, setBookOnlyPoemIds] = useState(book?.bookOnlyPoemIds ?? []);
   const [newPoems, setNewPoems] = useState<NewPoem[]>([]);
@@ -43,7 +51,7 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
     event.preventDefault(); setSaving(true); setError("");
     const response = await fetch(book?.id ? `/api/admin/books/${book.id}` : "/api/admin/books", {
       method: book?.id ? "PATCH" : "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ title, slug, date: date || undefined, description: description || undefined, cover: cover || undefined, published, poemIds, bookOnlyPoemIds: bookOnlyPoemIds.filter((id) => poemIds.includes(id)), newPoems: newPoems.map((poem) => ({ title: poem.title, body: poem.body.split("\n"), bookOnly: poem.bookOnly })) })
+      body: JSON.stringify({ title, slug, date: date || undefined, description: description || undefined, cover: cover || undefined, published, publishAt: publishAt ? new Date(publishAt).toISOString() : undefined, poemIds, bookOnlyPoemIds: bookOnlyPoemIds.filter((id) => poemIds.includes(id)), newPoems: newPoems.map((poem) => ({ title: poem.title, body: poem.body.split("\n"), bookOnly: poem.bookOnly })) })
     });
     setSaving(false);
     if (!response.ok) return setError((await response.json()).error ?? "저장할 수 없습니다.");
@@ -75,6 +83,8 @@ export default function BookEditor({ book, poems }: { book?: EditorBook; poems: 
       {newPoems.length > 0 && <ol className="mt-6">{newPoems.map((poem, index) => <li key={poem.key} className="flex justify-between border-b border-neutral-100 py-3"><span><span className="mr-4 text-xs text-neutral-400">{poemIds.length + index + 1}</span>{poem.title}{poem.bookOnly && <span className="ml-3 text-xs text-neutral-400">Books 전용</span>}</span><button type="button" onClick={() => setNewPoems((items) => items.filter((item) => item.key !== poem.key))} className="text-xs text-neutral-500">제외</button></li>)}</ol>}
     </fieldset>
     <label className="mt-10 flex items-center gap-2 text-xs"><input type="checkbox" checked={published} onChange={(e) => setPublished(e.target.checked)} />공개</label>
+    <label className="mt-6 block text-xs" htmlFor="book-publish-at">공개 예정 일시 <span className="text-neutral-400">(선택)</span></label><input id="book-publish-at" type="datetime-local" value={publishAt} onChange={(e) => setPublishAt(e.target.value)} className="mt-2 border-b border-neutral-300 bg-transparent py-2" />
+    <p className="mt-2 text-xs text-neutral-500">‘공개’를 체크하고 미래 시각을 지정하면 그 시각부터 시집과 새 수록 시가 자동으로 공개됩니다.</p>
     <div className="mt-10 flex gap-7"><button disabled={saving} className="underline underline-offset-4 disabled:text-neutral-400">{saving ? "저장 중" : "저장"}</button>{book?.id && <button type="button" onClick={removeBook} className="text-xs text-neutral-500 underline underline-offset-4">책 삭제</button>}</div>{error && <p className="mt-5 text-xs text-red-700" role="alert">{error}</p>}
   </form>;
 }
