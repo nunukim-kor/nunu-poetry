@@ -3319,5 +3319,16 @@
     "date": "2026-12-14",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
     "independentlyPublished": false
+  },
+  {
+    "id": "d213330b-490f-4065-ba49-c61096ae9f52",
+    "title": "함께 만든 사람들",
+    "body": [
+      "[center]편집 및 교정 교열[br]정예인[br][br]에디터스 노트[br]최민우[br][br]해설[br]송연정[br][br]목소리 출연[br]지수정[/center]"
+    ],
+    "visibility": "book_only",
+    "date": "2026-12-16",
+    "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
+    "independentlyPublished": false
   }
 ]
