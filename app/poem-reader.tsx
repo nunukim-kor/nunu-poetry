@@ -58,6 +58,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
   const router = useRouter();
   const sheetRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
+  const navigationRef = useRef<HTMLElement>(null);
   const touchStart = useRef<number | null>(null);
   const restoredPath = useRef<string | null>(null);
   const [pages, setPages] = useState<PageRange[]>([{ start: 0, end: contentLines.length }]);
@@ -114,9 +115,17 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
         event.preventDefault();
         setPageIndex((current) => Math.max(0, current - 1));
       }
-      if (event.key === "ArrowRight" && pageIndex < pages.length - 1) {
-        event.preventDefault();
-        setPageIndex((current) => Math.min(pages.length - 1, current + 1));
+      if (event.key === "ArrowRight") {
+        if (pageIndex < pages.length - 1) {
+          event.preventDefault();
+          setPageIndex((current) => Math.min(pages.length - 1, current + 1));
+          return;
+        }
+        const nextPoem = navigationRef.current?.querySelector<HTMLElement>("[data-poem-next]");
+        if (nextPoem) {
+          event.preventDefault();
+          nextPoem.click();
+        }
       }
     };
     window.addEventListener("keydown", turnPage);
@@ -160,7 +169,7 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
     <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>
     <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />
     <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>
-    <nav className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 이동">
+    <nav ref={navigationRef} className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 이동">
       {pageIndex > 0 && <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button>}
       {!isLastPage && <button type="button" onClick={goNext} aria-label="다음 페이지" className="text-[18px] leading-none text-black">▶</button>}
       {isLastPage && finalNavigation}

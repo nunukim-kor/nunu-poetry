@@ -29,7 +29,7 @@ export default async function AdminBookPoemPreviewPage({ params }: { params: Pro
       <span>관리자 시집 미리보기</span>
     </div>
     <PoemReader title={poem.title} lines={poem.body} finalNavigation={next
-      ? <Link href={`/admin/books/${book.id}/preview/${next.id}`} aria-label={`다음 시: ${plainRichText(next.title)}`}>다음 시</Link>
+      ? <Link href={`/admin/books/${book.id}/preview/${next.id}`} aria-label={`다음 시: ${plainRichText(next.title)}`} data-poem-next>다음 시</Link>
       : <Link href={`/admin/books/${book.id}/preview`}>시집으로 돌아가기</Link>} />
   </main>;
 }

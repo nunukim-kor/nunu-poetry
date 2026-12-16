@@ -19,7 +19,7 @@ export default async function BookPoemPage({ params }: { params: Promise<{ slug:
     <PoemViewTracker poemId={poem.id} bookSlug={book.slug} />
     <p className="mb-8 text-xs text-neutral-500"><Link href={`/books/${book.slug}`}>수록 시집 · {plainRichText(book.title)}</Link></p>
     <PoemReader title={poem.title} lines={poem.body} finalNavigation={next
-      ? <Link href={`/books/${book.slug}/${next.id}`} aria-label={`다음 시: ${plainRichText(next.title)}`}>다음 시</Link>
+      ? <Link href={`/books/${book.slug}/${next.id}`} aria-label={`다음 시: ${plainRichText(next.title)}`} data-poem-next>다음 시</Link>
       : <Link href={`/books/${book.slug}`}>시집으로 돌아가기</Link>} />
   </main>;
 }
