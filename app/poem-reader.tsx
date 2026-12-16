@@ -151,9 +151,9 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
   }
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
-    <h1 className="poem-title book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>
+    <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>
     <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={`${plainTitle}, ${pageIndex + 1}페이지`}>
-      <div key={pageIndex} className="poem-reader-page poem-body">
+      <div key={`${pathname}-${pageIndex}`} className="poem-reader-page poem-body">
         <PoemLines lines={currentLines} prepared={prepared} />
       </div>
     </div>
