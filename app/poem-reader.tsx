@@ -50,7 +50,7 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
   return pages.filter((page) => page.end > page.start);
 }
 
-export default function PoemReader({ title, lines, finalNavigation }: { title: string; lines: string[]; finalNavigation: ReactNode }) {
+export default function PoemReader({ title, lines, previousNavigation, finalNavigation }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode }) {
   const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
   const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
@@ -115,6 +115,13 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
         event.preventDefault();
         setPageIndex((current) => Math.max(0, current - 1));
       }
+      if (event.key === "ArrowLeft" && pageIndex === 0) {
+        const previousPoem = navigationRef.current?.querySelector<HTMLElement>("[data-poem-previous]");
+        if (previousPoem) {
+          event.preventDefault();
+          previousPoem.click();
+        }
+      }
       if (event.key === "ArrowRight") {
         if (pageIndex < pages.length - 1) {
           event.preventDefault();
@@ -169,8 +176,8 @@ export default function PoemReader({ title, lines, finalNavigation }: { title: s
     <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>
     <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />
     <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>
-    <nav ref={navigationRef} className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 이동">
-      {pageIndex > 0 && <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button>}
+    <nav ref={navigationRef} className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 및 작품 이동">
+      {pageIndex > 0 ? <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button> : previousNavigation}
       {!isLastPage && <button type="button" onClick={goNext} aria-label="다음 페이지" className="text-[18px] leading-none text-black">▶</button>}
       {isLastPage && finalNavigation}
     </nav>
