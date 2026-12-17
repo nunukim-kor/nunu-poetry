@@ -3292,6 +3292,16 @@
     "independentlyPublished": true
   },
   {
+    "id": "934b8182-2d07-4a4e-bf15-86e5a47e2db5",
+    "title": "빈 페이지",
+    "body": [],
+    "visibility": "book_only",
+    "date": "2026-12-17",
+    "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
+    "independentlyPublished": false,
+    "blankPage": true
+  },
+  {
     "id": "99090874-9af6-40c1-842a-bb13f630dfd9",
     "title": "Thanks to",
     "body": [
@@ -3307,7 +3317,20 @@
     "visibility": "book_only",
     "date": "2026-12-14",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
-    "independentlyPublished": true
+    "independentlyPublished": true,
+    "hideTitle": true
+  },
+  {
+    "id": "05f14187-b79a-4437-b4b9-8c4e32eae8a2",
+    "title": "Thanks to 표제",
+    "body": [
+      "[center]Thanks to[/center]"
+    ],
+    "visibility": "book_only",
+    "date": "2026-12-17",
+    "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
+    "independentlyPublished": false,
+    "blankPage": true
   },
   {
     "id": "3128f242-cbd6-40cd-99c4-7d2e71f3ec19",
@@ -3329,6 +3352,19 @@
     "visibility": "book_only",
     "date": "2026-12-16",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
-    "independentlyPublished": false
+    "independentlyPublished": false,
+    "hideTitle": true
+  },
+  {
+    "id": "129f24cb-b159-4ed7-8865-187b801f0c9a",
+    "title": "함께 만든 사람들 표제",
+    "body": [
+      "[center]함께 만든 사람들[/center]"
+    ],
+    "visibility": "book_only",
+    "date": "2026-12-17",
+    "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
+    "independentlyPublished": false,
+    "blankPage": true
   }
 ]

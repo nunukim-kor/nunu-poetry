@@ -50,7 +50,7 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
   return pages.filter((page) => page.end > page.start);
 }
 
-export default function PoemReader({ title, lines, previousNavigation, finalNavigation }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode }) {
+export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean }) {
   const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
   const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
@@ -167,23 +167,23 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
   }
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
-    <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>
-    <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={`${plainTitle}, ${pageIndex + 1}페이지`}>
+    {!blank && !hideTitle && <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>}
+    <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
       <div key={`${pathname}-${pageIndex}`} className="poem-reader-page poem-body">
         <PoemLines lines={currentLines} prepared={prepared} />
       </div>
     </div>
     <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>
-    <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />
-    <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>
+    {!blank && <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />}
+    {!blank && <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>}
     <nav ref={navigationRef} className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 및 작품 이동">
       {pageIndex > 0 ? <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button> : previousNavigation}
       {!isLastPage && <button type="button" onClick={goNext} aria-label="다음 페이지" className="text-[18px] leading-none text-black">▶</button>}
       {isLastPage && finalNavigation}
     </nav>
-    <div className="mt-5 flex min-h-5 items-center justify-center gap-7 text-[11px] text-neutral-500" aria-label="책갈피">
+    {!blank && <div className="mt-5 flex min-h-5 items-center justify-center gap-7 text-[11px] text-neutral-500" aria-label="책갈피">
       <button type="button" onClick={toggleBookmark}>{isCurrentBookmark ? "책갈피 해제" : "현재 페이지 책갈피"}</button>
       {bookmark && !isCurrentBookmark && <button type="button" onClick={goToBookmark}>책갈피로 이동</button>}
-    </div>
+    </div>}
   </article>;
 }
