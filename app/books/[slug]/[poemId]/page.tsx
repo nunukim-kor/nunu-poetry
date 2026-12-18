@@ -19,7 +19,7 @@ export default async function BookPoemPage({ params }: { params: Promise<{ slug:
   return <main id="main-content" tabIndex={-1} className="page pt-20 pb-32">
     {!poem.blankPage && <PoemViewTracker poemId={poem.id} bookSlug={book.slug} />}
     {!poem.blankPage && <p className="mb-8 text-xs text-neutral-500"><Link href={`/books/${book.slug}`}>수록 시집 · {plainRichText(book.title)}</Link></p>}
-    <PoemReader title={poem.title} lines={poem.body} blank={poem.blankPage} hideTitle={poem.hideTitle} singleScrollablePage={poem.singleScrollablePage} previousNavigation={previous
+    <PoemReader title={poem.title} lines={poem.body} blank={poem.blankPage} hideTitle={poem.hideTitle} oneLinePerPage={poem.oneLinePerPage} previousNavigation={previous
       ? <Link href={`/books/${book.slug}/${previous.id}`} aria-label={`이전 시: ${plainRichText(previous.title)}`} data-poem-previous>이전 시</Link>
       : null} finalNavigation={next
       ? <Link href={`/books/${book.slug}/${next.id}`} aria-label={`다음 시: ${plainRichText(next.title)}`} data-poem-next>다음 시</Link>

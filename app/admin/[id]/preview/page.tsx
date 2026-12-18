@@ -19,6 +19,6 @@ export default async function AdminPoemPreviewPage({ params }: { params: Promise
       <Link href={`/admin/${poem.id}`}>← 수정으로</Link>
       <span>관리자 미리보기</span>
     </div>
-    <PoemReader title={poem.title} lines={poem.body} singleScrollablePage={poem.singleScrollablePage} finalNavigation={<Link href={`/admin/${poem.id}`}>수정으로 돌아가기</Link>} />
+    <PoemReader title={poem.title} lines={poem.body} oneLinePerPage={poem.oneLinePerPage} finalNavigation={<Link href={`/admin/${poem.id}`}>수정으로 돌아가기</Link>} />
   </main>;
 }

@@ -50,7 +50,7 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
   return pages.filter((page) => page.end > page.start);
 }
 
-export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false, singleScrollablePage = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean; singleScrollablePage?: boolean }) {
+export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false, oneLinePerPage = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean; oneLinePerPage?: boolean }) {
   const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
   const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
@@ -75,7 +75,9 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
     const repaginate = () => {
       const lineElements = Array.from(measure.querySelectorAll<HTMLElement>(".poem-line"));
       const heights = lineElements.map((element) => element.getBoundingClientRect().height);
-      const nextPages = singleScrollablePage ? [{ start: 0, end: contentLines.length }] : calculatePages(contentLines, heights, sheet.clientHeight);
+      const nextPages = oneLinePerPage && contentLines.length > 0
+        ? contentLines.map((_, index) => ({ start: index, end: index + 1 }))
+        : calculatePages(contentLines, heights, sheet.clientHeight);
       setOversizedLineIndexes(heights.flatMap((height, index) => height > sheet.clientHeight ? [index] : []));
       setPages(nextPages);
       setPageIndex((current) => Math.min(current, Math.max(nextPages.length - 1, 0)));
@@ -87,7 +89,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
     observer.observe(sheet);
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [contentLines, singleScrollablePage]);
+  }, [contentLines, oneLinePerPage]);
 
   useEffect(() => {
     setPageIndex(0);
@@ -103,7 +105,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   const currentPage = pages[pageIndex] ?? pages[0];
   const currentLines = contentLines.slice(currentPage.start, currentPage.end);
-  const isScrollablePage = singleScrollablePage || oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
+  const isScrollablePage = !oneLinePerPage && oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
   const currentFootnotes = referencedFootnotes(pageIndex === 0 ? [title, ...currentLines] : currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));
@@ -175,7 +177,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
     {!blank && !hideTitle && <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>}
-    <div ref={sheetRef} className={`poem-reader-sheet${isScrollablePage ? " poem-reader-sheet-scrollable" : ""}`} tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
+    <div ref={sheetRef} className={`poem-reader-sheet${oneLinePerPage ? " poem-reader-sheet-natural" : ""}${isScrollablePage ? " poem-reader-sheet-scrollable" : ""}`} tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
       <div key={`${pathname}-${pageIndex}`} className="poem-reader-page poem-body">
         <PoemLines lines={currentLines} prepared={prepared} />
       </div>
