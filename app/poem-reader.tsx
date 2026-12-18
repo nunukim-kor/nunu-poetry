@@ -50,7 +50,7 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
   return pages.filter((page) => page.end > page.start);
 }
 
-export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean }) {
+export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false, singleScrollablePage = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean; singleScrollablePage?: boolean }) {
   const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
   const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
@@ -75,7 +75,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
     const repaginate = () => {
       const lineElements = Array.from(measure.querySelectorAll<HTMLElement>(".poem-line"));
       const heights = lineElements.map((element) => element.getBoundingClientRect().height);
-      const nextPages = calculatePages(contentLines, heights, sheet.clientHeight);
+      const nextPages = singleScrollablePage ? [{ start: 0, end: contentLines.length }] : calculatePages(contentLines, heights, sheet.clientHeight);
       setOversizedLineIndexes(heights.flatMap((height, index) => height > sheet.clientHeight ? [index] : []));
       setPages(nextPages);
       setPageIndex((current) => Math.min(current, Math.max(nextPages.length - 1, 0)));
@@ -87,7 +87,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
     observer.observe(sheet);
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [contentLines]);
+  }, [contentLines, singleScrollablePage]);
 
   useEffect(() => {
     setPageIndex(0);
@@ -103,7 +103,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   const currentPage = pages[pageIndex] ?? pages[0];
   const currentLines = contentLines.slice(currentPage.start, currentPage.end);
-  const isScrollablePage = oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
+  const isScrollablePage = singleScrollablePage || oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
   const currentFootnotes = referencedFootnotes(pageIndex === 0 ? [title, ...currentLines] : currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));

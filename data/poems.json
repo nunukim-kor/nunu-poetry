@@ -2383,7 +2383,8 @@
     "date": "2026-12-14",
     "publishAt": "2026-12-18T09:00:00.000Z",
     "originBookId": "858a1cea-309e-4ca7-82c3-c0b881ae7338",
-    "independentlyPublished": false
+    "independentlyPublished": false,
+    "singleScrollablePage": true
   },
   {
     "id": "bbd4e36a-0df8-43f7-9794-6b19eb1de275",
