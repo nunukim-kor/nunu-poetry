@@ -65,6 +65,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
   const [pageIndex, setPageIndex] = useState(0);
   const [bookmark, setBookmark] = useState<PoemBookmark | null>(null);
   const [hasMeasured, setHasMeasured] = useState(false);
+  const [oversizedLineIndexes, setOversizedLineIndexes] = useState<number[]>([]);
 
   useLayoutEffect(() => {
     const sheet = sheetRef.current;
@@ -75,6 +76,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
       const lineElements = Array.from(measure.querySelectorAll<HTMLElement>(".poem-line"));
       const heights = lineElements.map((element) => element.getBoundingClientRect().height);
       const nextPages = calculatePages(contentLines, heights, sheet.clientHeight);
+      setOversizedLineIndexes(heights.flatMap((height, index) => height > sheet.clientHeight ? [index] : []));
       setPages(nextPages);
       setPageIndex((current) => Math.min(current, Math.max(nextPages.length - 1, 0)));
       setHasMeasured(true);
@@ -101,10 +103,15 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   const currentPage = pages[pageIndex] ?? pages[0];
   const currentLines = contentLines.slice(currentPage.start, currentPage.end);
+  const isScrollablePage = oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
   const currentFootnotes = referencedFootnotes(pageIndex === 0 ? [title, ...currentLines] : currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));
   const goNext = () => setPageIndex((current) => Math.min(pages.length - 1, current + 1));
+
+  useEffect(() => {
+    if (sheetRef.current) sheetRef.current.scrollTop = 0;
+  }, [pageIndex, pathname]);
 
   useEffect(() => {
     const turnPage = (event: KeyboardEvent) => {
@@ -168,7 +175,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
     {!blank && !hideTitle && <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>}
-    <div ref={sheetRef} className="poem-reader-sheet" tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
+    <div ref={sheetRef} className={`poem-reader-sheet${isScrollablePage ? " poem-reader-sheet-scrollable" : ""}`} tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
       <div key={`${pathname}-${pageIndex}`} className="poem-reader-page poem-body">
         <PoemLines lines={currentLines} prepared={prepared} />
       </div>

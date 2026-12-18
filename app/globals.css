@@ -23,6 +23,7 @@ button, input, textarea { font: inherit; }
 .book-description-collapsed { max-height: 7em; overflow: hidden; }
 .poem-reader { position: relative; }
 .poem-reader-sheet { height: min(62vh, 680px); min-height: 420px; overflow: hidden; }
+.poem-reader-sheet-scrollable { overflow-x: hidden; overflow-y: auto; overscroll-behavior-y: contain; }
 .poem-reader-page { animation: poem-page-enter 180ms ease-out; }
 .poem-reader-measure { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; visibility: hidden; pointer-events: none; }
 @keyframes poem-page-enter { from { opacity: 0; transform: translateX(7px); } to { opacity: 1; transform: translateX(0); } }
