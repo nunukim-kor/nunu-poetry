@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, type TouchEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type ReactNode, type TouchEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import PoemLines from "@/app/poem-lines";
 import { clearPoemBookmark, readPoemBookmark, savePoemBookmark, type PoemBookmark } from "@/app/poem-bookmark";
@@ -57,7 +57,7 @@ function calculatePages(lines: string[], heights: number[], capacity: number): P
   return pages.filter((page) => page.end > page.start);
 }
 
-export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false, manualPageBreaks }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean; manualPageBreaks?: number[] }) {
+export default function PoemReader({ title, lines, previousNavigation, finalNavigation, blank = false, hideTitle = false, manualPageBreaks, continuous = false }: { title: string; lines: string[]; previousNavigation?: ReactNode; finalNavigation: ReactNode; blank?: boolean; hideTitle?: boolean; manualPageBreaks?: number[]; continuous?: boolean }) {
   const prepared = useMemo(() => prepareRichText(lines, [title]), [lines, title]);
   const plainTitle = plainRichText(title);
   const contentLines = prepared.content;
@@ -69,8 +69,10 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
   const navigationRef = useRef<HTMLElement>(null);
   const touchStart = useRef<number | null>(null);
   const restoredPath = useRef<string | null>(null);
-  const [pages, setPages] = useState<PageRange[]>([{ start: 0, end: contentLines.length }]);
-  const [pageIndex, setPageIndex] = useState(0);
+  const [measuredPages, setPages] = useState<PageRange[]>([{ start: 0, end: contentLines.length }]);
+  const [storedPageIndex, setPageIndex] = useState(0);
+  const pages = continuous ? [{ start: 0, end: contentLines.length }] : measuredPages;
+  const pageIndex = continuous ? 0 : storedPageIndex;
   const [bookmark, setBookmark] = useState<PoemBookmark | null>(null);
   const [hasMeasured, setHasMeasured] = useState(false);
   const [oversizedLineIndexes, setOversizedLineIndexes] = useState<number[]>([]);
@@ -97,7 +99,7 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
     observer.observe(sheet);
     observer.observe(measure);
     return () => observer.disconnect();
-  }, [contentLines, manualPages]);
+  }, [contentLines, manualPages, continuous]);
 
   useEffect(() => {
     setPageIndex(0);
@@ -112,8 +114,8 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
   }, [bookmark, hasMeasured, pages.length, pathname]);
 
   const currentPage = pages[pageIndex] ?? pages[0];
-  const currentLines = manualPages?.[pageIndex] ?? contentLines.slice(currentPage.start, currentPage.end);
-  const isScrollablePage = !manualPages && oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
+  const currentLines = continuous ? contentLines : manualPages?.[pageIndex] ?? contentLines.slice(currentPage.start, currentPage.end);
+  const isScrollablePage = !continuous && !manualPages && oversizedLineIndexes.some((index) => index >= currentPage.start && index < currentPage.end);
   const currentFootnotes = referencedFootnotes(pageIndex === 0 ? [title, ...currentLines] : currentLines, prepared);
   const isLastPage = pageIndex === pages.length - 1;
   const goPrevious = () => setPageIndex((current) => Math.max(0, current - 1));
@@ -185,21 +187,24 @@ export default function PoemReader({ title, lines, previousNavigation, finalNavi
 
   return <article className="poem-reader max-w-[680px]" onTouchStart={(event) => { touchStart.current = event.touches[0].clientX; }} onTouchEnd={finishSwipe}>
     {!blank && !hideTitle && <h1 key={pathname} className="poem-title poem-reader-page book-type mb-10 text-[22px] font-normal leading-relaxed"><RichTextInline text={title} prepared={prepared} scope="poem" /></h1>}
-    <div ref={sheetRef} className={`poem-reader-sheet${manualPages ? " poem-reader-sheet-natural" : ""}${isScrollablePage ? " poem-reader-sheet-scrollable" : ""}`} tabIndex={0} aria-label={blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
+    <div ref={sheetRef} className={continuous ? "break-words" : `poem-reader-sheet${manualPages ? " poem-reader-sheet-natural" : ""}${isScrollablePage ? " poem-reader-sheet-scrollable" : ""}`} tabIndex={continuous ? undefined : 0} aria-label={continuous ? undefined : blank ? "빈 페이지" : `${plainTitle}, ${pageIndex + 1}페이지`}>
       <div key={`${pathname}-${pageIndex}`} className="poem-reader-page poem-body">
-        <PoemLines lines={currentLines} prepared={prepared} />
+        <PoemLines lines={currentLines} prepared={prepared} continuous={continuous} />
       </div>
     </div>
-    <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>
-    {!blank && <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className="poem-page-footnotes" />}
-    {!blank && <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>}
+    {!continuous && <div ref={measureRef} className="poem-reader-measure poem-body" aria-hidden="true"><PoemLines lines={contentLines} prepared={prepared} /></div>}
+    {!blank && <RichTextFootnotes prepared={prepared} scope="poem" labels={currentFootnotes} className={continuous ? "poem-page-footnotes break-words" : "poem-page-footnotes"} />}
+    {!blank && !continuous && <p className="mt-3 text-center text-[11px] text-neutral-400" aria-live="polite">{pageIndex + 1} / {pages.length}</p>}
     <nav ref={navigationRef} className="mt-3 flex min-h-8 items-center justify-center gap-9 text-[14px]" aria-label="시 페이지 및 작품 이동">
-      {pageIndex > 0 ? <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button> : previousNavigation}
-      {!isLastPage && <button type="button" onClick={goNext} aria-label="다음 페이지" className="text-[18px] leading-none text-black">▶</button>}
-      {isLastPage && finalNavigation}
+      <Fragment key="previous">
+        {pageIndex > 0 ? <button type="button" onClick={goPrevious} aria-label="이전 페이지" className="text-[18px] leading-none text-black">◀</button> : previousNavigation}
+      </Fragment>
+      <Fragment key="next">
+        {isLastPage ? finalNavigation : <button type="button" onClick={goNext} aria-label="다음 페이지" className="text-[18px] leading-none text-black">▶</button>}
+      </Fragment>
     </nav>
     {!blank && <div className="mt-5 flex min-h-5 items-center justify-center gap-7 text-[11px] text-neutral-500" aria-label="책갈피">
-      <button type="button" onClick={toggleBookmark}>{isCurrentBookmark ? "책갈피 해제" : "현재 페이지 책갈피"}</button>
+      <button type="button" onClick={toggleBookmark}>{isCurrentBookmark ? "책갈피 해제" : continuous ? "이 글 책갈피" : "현재 페이지 책갈피"}</button>
       {bookmark && !isCurrentBookmark && <button type="button" onClick={goToBookmark}>책갈피로 이동</button>}
     </div>}
   </article>;
